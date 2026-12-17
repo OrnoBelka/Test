@@ -1,0 +1,50 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.ornobelka.vulnlab'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.ornobelka.vulnlab'
+        minSdk 23
+        // VULNERABLE: outdated target preserves legacy platform behavior for testing.
+        targetSdk 28
+        versionCode 1
+        versionName '1.0.0-vulnerable'
+    }
+
+    buildTypes {
+        debug {
+            debuggable true
+            minifyEnabled false
+        }
+        release {
+            // VULNERABLE: release output is debuggable and uses the public debug key.
+            debuggable true
+            minifyEnabled false
+            shrinkResources false
+            signingConfig signingConfigs.debug
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        // Keep the vulnerable app buildable and preserve warnings in lint reports.
+        abortOnError false
+        checkReleaseBuilds false
+        htmlReport true
+        xmlReport true
+        sarifReport true
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+}

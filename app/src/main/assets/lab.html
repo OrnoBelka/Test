@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>VulnLab WebView</title>
+    <style>
+        body { font-family: sans-serif; background: #fff4f4; padding: 24px; }
+        button { display: block; margin: 12px 0; padding: 12px; }
+        pre { white-space: pre-wrap; background: white; padding: 12px; }
+    </style>
+</head>
+<body>
+<h1>Untrusted WebView content</h1>
+<p>This local page demonstrates the dangerous bridge using fake data only.</p>
+<button onclick="document.getElementById('result').textContent = Android.getCredentials()">
+    Read fake credentials through JavaScript bridge
+</button>
+<button onclick="document.getElementById('result').textContent = Android.readFile('../shared_prefs/auth.xml')">
+    Traverse from files/ and read auth.xml
+</button>
+<pre id="result">Press a button after loading this page.</pre>
+</body>
+</html>

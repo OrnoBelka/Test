@@ -1,0 +1,20 @@
+# Android Studio / Gradle
+.idea/
+.gradle/
+build/
+*/build/
+local.properties
+*.iml
+.externalNativeBuild/
+.cxx/
+.cxx/
+
+# OS and local files
+.DS_Store
+Thumbs.db
+
+# APKs and signing material are build artifacts, not source
+*.apk
+*.aab
+*.keystore
+*.jks

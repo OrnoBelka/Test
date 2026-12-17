@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+
+    <!-- VULNERABLE: this entire application is an intentionally unsafe test fixture. -->
+    <application
+        android:allowBackup="true"
+        android:debuggable="true"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:icon="@drawable/ic_launcher"
+        android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:requestLegacyExternalStorage="true"
+        android:restoreAnyVersion="true"
+        android:testOnly="true"
+        android:theme="@style/AppTheme"
+        android:usesCleartextTraffic="true">
+
+        <!-- VULNERABLE: hardcoded fake metadata secret for static-analysis testing. -->
+        <meta-data
+            android:name="com.ornobelka.vulnlab.DEMO_API_KEY"
+            android:value="vulnlab-demo-api-key-not-real" />
+
+        <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name=".storage.StorageActivity" android:exported="false" />
+        <activity android:name=".crypto.CryptoActivity" android:exported="false" />
+        <activity android:name=".auth.AuthActivity" android:exported="false" />
+        <activity android:name=".auth.PrivateAdminActivity" android:exported="false" />
+
+        <!-- VULNERABLE: caller-controlled profile ID without an ownership check. -->
+        <activity android:name=".auth.ProfileActivity" android:exported="true" />
+
+        <!-- VULNERABLE: arbitrary URL/TLS demos are callable by other applications. -->
+        <activity android:name=".network.InsecureTlsActivity" android:exported="true" />
+        <activity android:name=".network.SsrfActivity" android:exported="true" />
+        <activity android:name=".webview.WebViewActivity" android:exported="true" />
+
+        <!-- VULNERABLE: untrusted Intent extras reach injection sinks without validation. -->
+        <activity android:name=".injection.SqlInjectionActivity" android:exported="true" />
+        <activity android:name=".injection.CommandInjectionActivity" android:exported="true" />
+        <activity android:name=".injection.PathTraversalActivity" android:exported="true" />
+        <activity android:name=".injection.XxeActivity" android:exported="true" />
+        <activity android:name=".injection.ZipSlipActivity" android:exported="true" />
+        <activity android:name=".injection.DeserializationActivity" android:exported="true" />
+        <activity android:name=".injection.DynamicCodeLoadingActivity" android:exported="true" />
+
+        <activity android:name=".components.IpcActivity" android:exported="false" />
+        <activity android:name=".components.DeepLinkActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="vulnlab" android:host="admin" />
+            </intent-filter>
+            <intent-filter android:autoVerify="false">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="http" android:host="vulnlab.test" />
+            </intent-filter>
+        </activity>
+
+        <!-- VULNERABLE: exported IPC components intentionally declare no permissions. -->
+        <service
+            android:name=".components.VulnerableService"
+            android:exported="true" />
+        <receiver
+            android:name=".components.VulnerableReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.ornobelka.vulnlab.UNPROTECTED_BROADCAST" />
+            </intent-filter>
+        </receiver>
+        <provider
+            android:name=".components.VulnerableContentProvider"
+            android:authorities="com.ornobelka.vulnlab.provider"
+            android:exported="true"
+            android:grantUriPermissions="true" />
+    </application>
+</manifest>
